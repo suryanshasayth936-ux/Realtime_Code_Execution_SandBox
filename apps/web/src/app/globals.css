@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 222 47% 7%;
+  --foreground: 210 40% 96%;
+  --card: 222 41% 10%;
+  --card-foreground: 210 40% 96%;
+  --muted: 217 33% 15%;
+  --muted-foreground: 215 20% 65%;
+  --border: 217 28% 18%;
+  --primary: 217 91% 60%;
+  --primary-foreground: 222 47% 7%;
+}
+
+html.light {
+  --background: 0 0% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --muted: 210 40% 94%;
+  --muted-foreground: 215 16% 42%;
+  --border: 214 32% 88%;
+  --primary: 221 83% 53%;
+  --primary-foreground: 210 40% 98%;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Yjs Monaco Remote Cursors & Selection Highlights (y-monaco emits clientId-suffixed classes) */
+.yRemoteSelection,
+[class*="yRemoteSelection-"] {
+  background-color: rgba(56, 189, 248, 0.25);
+}
+
+.yRemoteSelectionHead,
+[class*="yRemoteSelectionHead-"] {
+  position: relative;
+  border-left: 2px solid #38bdf8;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.yRemoteSelectionHead::after,
+[class*="yRemoteSelectionHead-"]::after {
+  position: absolute;
+  top: -18px;
+  left: -2px;
+  content: attr(data-name);
+  background-color: #38bdf8;
+  color: #090d16;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px 4px 4px 0;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 40;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}

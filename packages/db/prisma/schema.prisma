@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(cuid())
+  name        String
+  email       String?      @unique
+  image       String?
+  provider    String       @default("guest")
+  createdAt   DateTime     @default(now())
+  rooms       Room[]
+  submissions Submission[]
+}
+
+model Problem {
+  id              String       @id @default(cuid())
+  slug            String       @unique
+  title           String
+  difficulty      String       @default("MEDIUM") // EASY | MEDIUM | HARD
+  tagsJson        String       @default("[]")
+  description     String
+  constraints     String
+  editorial       String?
+  hintsJson       String       @default("[]")
+  starterCodeJson String
+  timeLimitMs     Int          @default(5000)
+  memoryLimitKb   Int          @default(262144)
+  isCustom        Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  testCases       TestCase[]
+  rooms           Room[]
+  submissions     Submission[]
+}
+
+model TestCase {
+  id             String  @id @default(cuid())
+  problemId      String
+  problem        Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  input          String
+  expectedOutput String
+  isHidden       Boolean @default(false)
+  explanation    String?
+  orderIndex     Int     @default(0)
+
+  @@index([problemId])
+}
+
+model Room {
+  id              String            @id
+  title           String            @default("DSA Interview Room")
+  hostId          String?
+  host            User?             @relation(fields: [hostId], references: [id], onDelete: SetNull)
+  hostSecret      String
+  activeProblemId String?
+  activeProblem   Problem?          @relation(fields: [activeProblemId], references: [id], onDelete: SetNull)
+  activeLanguage  String            @default("python")
+  isLocked        Boolean           @default(false)
+  hintsVisible    Boolean           @default(false)
+  yjsState        Bytes?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  submissions     Submission[]
+  snapshots       SessionSnapshot[]
+}
+
+model Submission {
+  id          String   @id @default(cuid())
+  roomId      String
+  room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  problemId   String?
+  problem     Problem? @relation(fields: [problemId], references: [id], onDelete: SetNull)
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userName    String   @default("Anonymous")
+  language    String
+  code        String
+  status      String
+  passedCount Int      @default(0)
+  totalCount  Int      @default(0)
+  runtimeMs   Int      @default(0)
+  memoryKb    Int      @default(0)
+  resultsJson String   @default("[]")
+  createdAt   DateTime @default(now())
+
+  @@index([roomId])
+  @@index([problemId])
+}
+
+model SessionSnapshot {
+  id        String   @id @default(cuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  timestamp BigInt
+  language  String
+  code      String
+  label     String?
+  createdAt DateTime @default(now())
+
+  @@index([roomId, timestamp])
+}

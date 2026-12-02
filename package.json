@@ -1,0 +1,22 @@
+{
+  "name": "codesync-dsa-sandbox",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n WEB,WS -c cyan,magenta \"npm run dev --workspace=@codesync/web\" \"npm run dev --workspace=@codesync/server\"",
+    "build": "npm run build --workspace=@codesync/shared && npm run build --workspace=@codesync/db && npm run build --workspace=@codesync/server && npm run build --workspace=@codesync/web",
+    "db:generate": "npm run db:generate --workspace=@codesync/db",
+    "db:push": "npm run db:push --workspace=@codesync/db",
+    "db:seed": "npm run db:seed --workspace=@codesync/db",
+    "lint": "npm run lint --workspace=@codesync/web",
+    "test": "npm run test --workspace=@codesync/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}

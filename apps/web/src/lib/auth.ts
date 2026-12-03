@@ -24,31 +24,39 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
   );
 }
 
-// Developer quick profile sign-in (for saving room history locally without external OAuth keys)
-providers.push(
-  CredentialsProvider({
-    name: "Developer Profile",
-    credentials: {
-      name: { label: "Display Name", type: "text", placeholder: "Ada Lovelace" },
-      email: { label: "Email", type: "email", placeholder: "ada@codesync.dev" },
-    },
-    async authorize(credentials) {
-      const name = credentials?.name?.trim() || "Developer";
-      const email = credentials?.email?.trim().toLowerCase() || `${name.toLowerCase().replace(/[^a-z0-9]/g, "")}@codesync.local`;
-      const user = await prisma.user.upsert({
-        where: { email },
-        update: { name },
-        create: { name, email, provider: "credentials" },
-      });
-      return { id: user.id, name: user.name, email: user.email };
-    },
-  })
-);
+// Developer quick profile sign-in (enabled in dev or when ENABLE_DEMO_LOGIN=true)
+if (process.env.NODE_ENV !== "production" || process.env.ENABLE_DEMO_LOGIN === "true") {
+  providers.push(
+    CredentialsProvider({
+      name: "Developer Profile",
+      credentials: {
+        name: { label: "Display Name", type: "text", placeholder: "Ada Lovelace" },
+        email: { label: "Email", type: "email", placeholder: "ada@codesync.dev" },
+      },
+      async authorize(credentials) {
+        const name = credentials?.name?.trim() || "Developer";
+        const email =
+          credentials?.email?.trim().toLowerCase() ||
+          `${name.toLowerCase().replace(/[^a-z0-9]/g, "")}@codesync.local`;
+        const user = await prisma.user.upsert({
+          where: { email },
+          update: { name },
+          create: { name, email, provider: "credentials" },
+        });
+        return { id: user.id, name: user.name, email: user.email };
+      },
+    })
+  );
+}
 
 export const authOptions: NextAuthOptions = {
   providers,
   session: { strategy: "jwt" },
-  secret: process.env.NEXTAUTH_SECRET || "local-dev-secret-codesync-dsa-sandbox-2026",
+  secret:
+    process.env.NEXTAUTH_SECRET ||
+    (process.env.NODE_ENV !== "production"
+      ? "local-dev-secret-codesync-dsa-sandbox-2026"
+      : undefined),
   callbacks: {
     async signIn({ user, account }) {
       if (user.email && account?.provider && account.provider !== "credentials") {

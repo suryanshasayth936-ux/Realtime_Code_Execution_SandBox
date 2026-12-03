@@ -1,0 +1,45 @@
+databases:
+  - name: codesync-db
+    databaseName: codesync
+    user: codesync
+    plan: free
+
+services:
+  - type: keyvalue
+    name: codesync-redis
+    plan: free
+    ipAllowList: []
+
+  - type: web
+    name: codesync-server
+    runtime: node
+    plan: free
+    healthCheckPath: /health
+    buildCommand: >-
+      npm install &&
+      npm run build --workspace=@codesync/shared &&
+      npm run build --workspace=@codesync/db &&
+      npm run db:push &&
+      npm run db:seed &&
+      npm run build --workspace=@codesync/server
+    startCommand: npm run start --workspace=@codesync/server
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: codesync-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: codesync-redis
+          property: connectionString
+      - key: EXECUTION_PROVIDER
+        value: judge0
+      - key: JUDGE0_API_URL
+        value: https://ce.judge0.com
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JUDGE0_API_KEY
+        sync: false

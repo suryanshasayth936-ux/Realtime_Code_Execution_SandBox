@@ -17,8 +17,30 @@ import { SlidingWindowRateLimiter } from "./execution/rate-limiter";
 dotenv.config({ path: path.resolve(process.cwd(), "../../.env") });
 
 const PORT = Number(process.env.PORT || 4000);
+const ALLOWED_ORIGINS = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+function isOriginAllowed(origin: string | undefined): boolean {
+  if (ALLOWED_ORIGINS.length === 0) return true;
+  if (!origin) return true;
+  return ALLOWED_ORIGINS.includes(origin.replace(/\/+$/, ""));
+}
+
 const app = express();
-app.use(cors());
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (isOriginAllowed(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      }
+    },
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: "2mb" }));
 
 const executionProvider = createExecutionProvider();
@@ -438,6 +460,12 @@ const server = http.createServer(app);
 const wss = new WebSocketServer({ noServer: true });
 
 server.on("upgrade", (request, socket, head) => {
+  if (!isOriginAllowed(request.headers.origin)) {
+    socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+    socket.destroy();
+    return;
+  }
+
   const url = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
   const pathname = url.pathname;
 

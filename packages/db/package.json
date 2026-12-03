@@ -4,9 +4,9 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "prisma generate && tsc",
-    "db:generate": "prisma generate",
-    "db:push": "prisma db push",
+    "build": "node scripts/prepare-schema.mjs && prisma generate && tsc",
+    "db:generate": "node scripts/prepare-schema.mjs && prisma generate",
+    "db:push": "node scripts/prepare-schema.mjs && prisma db push",
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {

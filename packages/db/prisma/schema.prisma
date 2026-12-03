@@ -22,7 +22,7 @@ model Problem {
   id              String       @id @default(cuid())
   slug            String       @unique
   title           String
-  difficulty      String       @default("MEDIUM") // EASY | MEDIUM | HARD
+  difficulty      String       @default("MEDIUM")
   tagsJson        String       @default("[]")
   description     String
   constraints     String

@@ -43,7 +43,7 @@ export class Judge0ExecutionProvider implements CodeExecutionProvider {
     apiKey = process.env.JUDGE0_API_KEY
   ) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
-    this.apiKey = apiKey || undefined;
+    this.apiKey = apiKey && apiKey.toLowerCase() !== "none" ? apiKey : undefined;
   }
 
   async executeSingle(input: ProviderExecutionInput): Promise<SingleRunOutput> {

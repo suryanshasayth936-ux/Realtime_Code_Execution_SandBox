@@ -16,7 +16,7 @@ services:
     plan: free
     healthCheckPath: /health
     buildCommand: >-
-      npm install &&
+      npm install --include=dev &&
       npm run build --workspace=@codesync/shared &&
       npm run build --workspace=@codesync/db &&
       npm run db:push &&
